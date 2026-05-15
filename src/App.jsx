@@ -29,7 +29,6 @@ const CONN_RANGES = [
 ];
 
 const ALERT_TYPES = ["全部", "疑似不通", "延迟超标", "丢包"];
-const ISP_TYPES   = ["全部", "联通", "电信", "移动"];
 
 const ALERT_STYLE = {
   "疑似不通": { bg: "#fee2e2", color: "#dc2626" },
@@ -138,10 +137,9 @@ export default function NodeDetailPage() {
   const [connRangeIdx, setConnRangeIdx] = useState(0);
   const [step1Idx, setStep1Idx]     = useState(4);
   const [alertFilter, setAlertFilter] = useState("全部");
-  const [ispFilter, setIspFilter]     = useState("全部");
   const [logPage, setLogPage]         = useState(1);
 
-  const LOG_PAGE_SIZE = 10;
+  const LOG_PAGE_SIZE = 5;
 
   const metric   = METRICS[metricIdx];
   const range    = TIME_RANGES[rangeIdx];
@@ -161,8 +159,7 @@ export default function NodeDetailPage() {
   const yTickFormatter = v => `${v}${metric.unit}`;
 
   const filteredLogs = TRIGGER_LOGS.filter(r =>
-    (alertFilter === "全部" || r.type === alertFilter) &&
-    (ispFilter   === "全部" || r.isp  === ispFilter)
+    alertFilter === "全部" || r.type === alertFilter
   );
   const totalLogPages = Math.max(1, Math.ceil(filteredLogs.length / LOG_PAGE_SIZE));
   const pagedLogs     = filteredLogs.slice((logPage - 1) * LOG_PAGE_SIZE, logPage * LOG_PAGE_SIZE);
@@ -321,45 +318,24 @@ export default function NodeDetailPage() {
             {STEP1_OPTIONS[step1Idx].label} → {step2Label}
           </div>
         </Card>
+
       </div>
 
       {/* TRIGGER LOG */}
-      <Card>
-        {/* Header + filters */}
-        <div style={{ marginBottom: 10 }}>
+      <Card style={{ width: "50%", display: "flex", flexDirection: "column" }}>
+        {/* Header + inline filters */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
           <span style={{ fontSize: 11, color: "#9ca3af" }}>节点触发日志</span>
-        </div>
-
-        {/* 告警类型 filter */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-          <span style={{ fontSize: 11, color: "#9ca3af", minWidth: 48 }}>告警类型</span>
           <div style={{ display: "flex", gap: 4 }}>
             {ALERT_TYPES.map(t => {
               const active = alertFilter === t;
               const s = ALERT_STYLE[t];
-              const bg    = active ? (s ? s.bg    : "#f97316") : "#f3f4f6";
-              const color = active ? (s ? s.color : "#fff")    : "#6b7280";
               return (
                 <button key={t} onClick={() => { setAlertFilter(t); setLogPage(1); }} style={{
-                  fontSize: 11, padding: "2px 10px", borderRadius: 12, cursor: "pointer",
-                  border: "none", background: bg, color, fontWeight: active ? 500 : 400,
-                }}>{t}</button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 运营商 filter */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
-          <span style={{ fontSize: 11, color: "#9ca3af", minWidth: 48 }}>运营商</span>
-          <div style={{ display: "flex", gap: 4 }}>
-            {ISP_TYPES.map(t => {
-              const active = ispFilter === t;
-              return (
-                <button key={t} onClick={() => { setIspFilter(t); setLogPage(1); }} style={{
-                  fontSize: 11, padding: "2px 10px", borderRadius: 12, cursor: "pointer", border: "none",
-                  background: active ? "#f97316" : "#f3f4f6",
-                  color: active ? "#fff" : "#6b7280",
+                  fontSize: 11, padding: "2px 10px", borderRadius: 10, cursor: "pointer",
+                  border: `0.5px solid ${active ? (s ? s.color : "#f97316") : "#e5e7eb"}`,
+                  background: active ? (s ? s.bg : "#fff7ed") : "transparent",
+                  color: active ? (s ? s.color : "#f97316") : "#9ca3af",
                   fontWeight: active ? 500 : 400,
                 }}>{t}</button>
               );
@@ -367,45 +343,42 @@ export default function NodeDetailPage() {
           </div>
         </div>
 
-        {/* Table */}
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-            <thead>
-              <tr style={{ borderBottom: "0.5px solid #f3f4f6" }}>
-                {["告警类型", "源服务器", "目标服务器", "运营商", "数值", "触发时间"].map(h => (
-                  <th key={h} style={{ textAlign: "left", padding: "6px 10px", color: "#9ca3af", fontWeight: 400, whiteSpace: "nowrap" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {pagedLogs.length === 0 ? (
-                <tr>
-                  <td colSpan={6} style={{ textAlign: "center", padding: "20px 0", color: "#d1d5db", fontSize: 12 }}>暂无数据</td>
-                </tr>
-              ) : pagedLogs.map((row, i) => {
-                const s = ALERT_STYLE[row.type];
-                return (
-                  <tr key={i} style={{ borderBottom: "0.5px solid #f9fafb" }}>
-                    <td style={{ padding: "8px 10px", whiteSpace: "nowrap" }}>
-                      <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 8, background: s.bg, color: s.color, fontWeight: 500 }}>{row.type}</span>
-                    </td>
-                    <td style={{ padding: "8px 10px", color: row.src === "—" ? "#d1d5db" : "#6b7280", whiteSpace: "nowrap" }}>{row.src}</td>
-                    <td style={{ padding: "8px 10px", color: row.dst === "—" ? "#d1d5db" : "#6b7280", whiteSpace: "nowrap" }}>{row.dst}</td>
-                    <td style={{ padding: "8px 10px", color: "#374151", whiteSpace: "nowrap" }}>{row.isp}</td>
-                    <td style={{ padding: "8px 10px", color: VALUE_COLOR[row.type], fontWeight: 500, whiteSpace: "nowrap" }}>{row.value}</td>
-                    <td style={{ padding: "8px 10px", color: "#9ca3af", whiteSpace: "nowrap" }}>{row.time}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        {/* Feed */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1, overflowY: "auto", minHeight: 0 }}>
+          {pagedLogs.length === 0 ? (
+            <div style={{ textAlign: "center", padding: "24px 0", color: "#d1d5db", fontSize: 12 }}>暂无数据</div>
+          ) : pagedLogs.map((row, i) => {
+            const s = ALERT_STYLE[row.type];
+            const path = row.src === "—" ? "全链路" : `${row.src}  →  ${row.dst}`;
+            return (
+              <div key={i} style={{
+                display: "flex", alignItems: "center", gap: 12,
+                padding: "9px 12px", borderRadius: 8, background: "#fafafa",
+                borderLeft: `3px solid ${s.color}`,
+              }}>
+                <span style={{
+                  fontSize: 11, padding: "2px 8px", borderRadius: 6,
+                  background: s.bg, color: s.color, fontWeight: 500,
+                  whiteSpace: "nowrap", flexShrink: 0,
+                }}>{row.type}</span>
+                <span style={{
+                  flex: 1, fontSize: 12, color: "#374151",
+                  overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                }}>{path}</span>
+                <span style={{ fontSize: 12, color: VALUE_COLOR[row.type], fontWeight: 600, whiteSpace: "nowrap" }}>
+                  {row.value}
+                </span>
+                <span style={{ fontSize: 11, color: "#9ca3af", whiteSpace: "nowrap", minWidth: 130, textAlign: "right" }}>
+                  {row.time}
+                </span>
+              </div>
+            );
+          })}
         </div>
 
         {/* Pagination */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 4, marginTop: 12 }}>
-          <span style={{ fontSize: 11, color: "#9ca3af", marginRight: 8 }}>
-            共 {filteredLogs.length} 条
-          </span>
+          <span style={{ fontSize: 11, color: "#9ca3af", marginRight: 8 }}>共 {filteredLogs.length} 条</span>
           <button
             onClick={() => setLogPage(p => Math.max(1, p - 1))}
             disabled={logPage === 1}
