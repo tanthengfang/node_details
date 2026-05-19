@@ -217,7 +217,7 @@ export default function NodeDetailPage() {
       </div>
 
       {/* BOTTOM ROW */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr 1.2fr", gap: 10 }}>
 
         {/* 连接历史图表 */}
         <Card>
@@ -319,10 +319,8 @@ export default function NodeDetailPage() {
           </div>
         </Card>
 
-      </div>
-
-      {/* TRIGGER LOG */}
-      <Card style={{ width: "50%", display: "flex", flexDirection: "column" }}>
+        {/* TRIGGER LOG */}
+        <Card style={{ display: "flex", flexDirection: "column" }}>
         {/* Header + inline filters */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
           <span style={{ fontSize: 11, color: "#9ca3af" }}>节点触发日志</span>
@@ -408,6 +406,7 @@ export default function NodeDetailPage() {
           >›</button>
         </div>
       </Card>
+      </div>
     </div>
   );
 }
