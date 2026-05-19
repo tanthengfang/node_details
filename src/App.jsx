@@ -217,7 +217,7 @@ export default function NodeDetailPage() {
       </div>
 
       {/* BOTTOM ROW */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr 1.2fr", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 10 }}>
 
         {/* 连接历史图表 */}
         <Card>
@@ -319,8 +319,10 @@ export default function NodeDetailPage() {
           </div>
         </Card>
 
-        {/* TRIGGER LOG */}
-        <Card style={{ display: "flex", flexDirection: "column" }}>
+      </div>
+
+      {/* TRIGGER LOG */}
+      <Card style={{ width: "38%", display: "flex", flexDirection: "column" }}>
         {/* Header + inline filters */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
           <span style={{ fontSize: 11, color: "#9ca3af" }}>节点触发日志</span>
@@ -347,11 +349,11 @@ export default function NodeDetailPage() {
             <div style={{ textAlign: "center", padding: "24px 0", color: "#d1d5db", fontSize: 12 }}>暂无数据</div>
           ) : pagedLogs.map((row, i) => {
             const s = ALERT_STYLE[row.type];
-            const path = row.src === "—" ? "全链路" : `${row.src}  →  ${row.dst}`;
+            const path = row.src === "—" ? "全链路" : `${row.src} → ${row.dst}`;
             return (
               <div key={i} style={{
-                display: "flex", alignItems: "center", gap: 12,
-                padding: "9px 12px", borderRadius: 8, background: "#fafafa",
+                display: "flex", alignItems: "center", gap: 8,
+                padding: "7px 10px", borderRadius: 8, background: "#fafafa",
                 borderLeft: `3px solid ${s.color}`,
               }}>
                 <span style={{
@@ -406,7 +408,6 @@ export default function NodeDetailPage() {
           >›</button>
         </div>
       </Card>
-      </div>
     </div>
   );
 }
