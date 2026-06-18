@@ -28,11 +28,12 @@ const CONN_RANGES = [
   { label: "24小时", points: 48, stepMin: 30 },
 ];
 
-const ALERT_TYPES = ["全部", "疑似不通", "延迟超标", "丢包"];
+const ALERT_TYPES = ["全部", "疑似不通", "延迟超标", "超时", "丢包"];
 
 const ALERT_STYLE = {
   "疑似不通": { bg: "#fee2e2", color: "#dc2626" },
   "延迟超标": { bg: "#fef3c7", color: "#d97706" },
+  "超时":     { bg: "#ffedd5", color: "#c2410c" },
   "丢包":     { bg: "#ede9fe", color: "#7c3aed" },
 };
 
@@ -42,7 +43,7 @@ const TRIGGER_LOGS = [
   { type: "延迟超标", src: "中国扫描器 (移动)", dst: "日本1-akamai", isp: "移动", value: "45ms → 210ms (+165ms)", time: "2026-05-14 14:03:00" },
   { type: "丢包",     src: "中国扫描器 (电信)", dst: "日本1-akamai", isp: "电信", value: "14%（14/100 包）",      time: "2026-05-14 14:10:00" },
   { type: "丢包",     src: "日本1-akamai",    dst: "美国-LA11-ZEN-出", isp: "—", value: "23%（23/100 包）",      time: "2026-05-14 14:18:00" },
-  { type: "延迟超标", src: "美国-LA11-ZEN-出", dst: "Google.com",  isp: "—",   value: "8ms → 超时（>20s）",    time: "2026-05-14 14:55:00" },
+  { type: "超时",     src: "美国-LA11-ZEN-出", dst: "Google.com",  isp: "—",   value: "8ms → 超时（>20s）",    time: "2026-05-14 14:55:00" },
   { type: "疑似不通", src: "—",              dst: "—",           isp: "全部", value: "超时 20s",              time: "2026-05-14 15:22:00" },
   { type: "延迟超标", src: "中国扫描器 (联通)", dst: "日本1-akamai", isp: "联通", value: "45ms → 163ms (+118ms)", time: "2026-05-14 15:35:00" },
   { type: "丢包",     src: "中国扫描器 (电信)", dst: "日本1-akamai", isp: "电信", value: "11%（11/100 包）",      time: "2026-05-14 15:48:00" },
@@ -53,15 +54,19 @@ const TRIGGER_LOGS = [
   { type: "丢包",     src: "日本1-akamai",    dst: "美国-LA11-ZEN-出", isp: "—", value: "18%（18/100 包）",      time: "2026-05-14 17:20:00" },
   { type: "延迟超标", src: "中国扫描器 (电信)", dst: "日本1-akamai", isp: "电信", value: "50ms → 230ms (+180ms)", time: "2026-05-14 17:40:00" },
   { type: "丢包",     src: "中国扫描器 (移动)", dst: "日本1-akamai", isp: "移动", value: "27%（27/100 包）",      time: "2026-05-14 17:55:00" },
-  { type: "延迟超标", src: "美国-LA11-ZEN-出", dst: "Google.com",  isp: "—",   value: "15ms → 超时（>20s）",   time: "2026-05-14 18:10:00" },
+  { type: "超时",     src: "美国-LA11-ZEN-出", dst: "Google.com",  isp: "—",   value: "15ms → 超时（>20s）",   time: "2026-05-14 18:10:00" },
   { type: "疑似不通", src: "—",              dst: "—",           isp: "全部", value: "超时 20s",              time: "2026-05-14 18:30:00" },
   { type: "丢包",     src: "中国扫描器 (电信)", dst: "日本1-akamai", isp: "电信", value: "33%（33/100 包）",      time: "2026-05-14 18:45:00" },
-  { type: "延迟超标", src: "中国扫描器 (联通)", dst: "日本1-akamai", isp: "联通", value: "38ms → 172ms (+134ms)", time: "2026-05-14 19:00:00" },
-  { type: "丢包",     src: "中国扫描器 (电信)", dst: "日本1-akamai", isp: "电信", value: "16%（16/100 包）",      time: "2026-05-14 19:15:00" },
-  { type: "延迟超标", src: "中国扫描器 (移动)", dst: "日本1-akamai", isp: "移动", value: "22ms → 98ms (+76ms)",   time: "2026-05-14 19:30:00" },
+  { type: "延迟超标",   src: "中国扫描器 (联通)", dst: "日本1-akamai",     isp: "联通", value: "38ms → 172ms (+134ms)", time: "2026-05-14 19:00:00" },
+  { type: "丢包",       src: "中国扫描器 (电信)", dst: "日本1-akamai",     isp: "电信", value: "16%（16/100 包）",      time: "2026-05-14 19:15:00" },
+  { type: "延迟超标",   src: "中国扫描器 (移动)", dst: "日本1-akamai",     isp: "移动", value: "22ms → 98ms (+76ms)",   time: "2026-05-14 19:30:00" },
+  { type: "超时", src: "日本1-akamai",    dst: "美国-LA11-ZEN-出", isp: "—",   value: "超时（>20s）",           time: "2026-05-14 14:32:00" },
+  { type: "超时", src: "中国-徐州3-QY300M", dst: "日本1-akamai",   isp: "—",   value: "超时（>20s）",           time: "2026-05-14 15:50:00" },
+  { type: "超时", src: "日本1-akamai",    dst: "美国-LA11-ZEN-出", isp: "—",   value: "超时（>20s）",           time: "2026-05-14 17:12:00" },
+  { type: "超时", src: "中国-徐州3-QY300M", dst: "日本1-akamai",   isp: "—",   value: "超时（>20s）",           time: "2026-05-14 19:45:00" },
 ];
 
-const VALUE_COLOR = { "疑似不通": "#dc2626", "延迟超标": "#f97316", "丢包": "#3b82f6" };
+const VALUE_COLOR = { "疑似不通": "#dc2626", "延迟超标": "#f97316", "超时": "#c2410c", "丢包": "#3b82f6" };
 
 const METRICS = [
   { key: "延迟", unit: "ms", base: 18, spread: 10, yMax: 60,  color: "#f97316", gradId: "gradOrange" },
